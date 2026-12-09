@@ -12,9 +12,10 @@ Open **[index.html](./index.html)** in a modern browser. The game imports Three.
 - Procedurally built city skyline, railway tracks, street lamps and buildings
 - Original 3D runner character with animated running limbs, jumping and sliding poses
 - 3D trains, barriers, overhead gates, rotating coin pickups and power-up pickups
-- Coin magnet and shield power-ups
+- Four power-ups: coin magnet, shield, jetpack flight and hoverboard protection
+- Three selectable runner color styles and a 20-coin run mission
+- Synthesized looping background melody plus jump, pickup and crash sound effects
 - Increasing speed, score/distance and persistent best score
-- Synthesized sound effects using the Web Audio API
 - Keyboard, swipe and mobile touch-button controls
 - Responsive rendering; no model downloads or build step required
 
