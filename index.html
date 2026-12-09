@@ -35,7 +35,8 @@ for(const x of lanes){box(.13,.12,190,mats.rail,x-.66,-.12,-75);box(.13,.12,190,
 const sleepers=[];for(let z=8;z>-180;z-=2.5)sleepers.push(box(5,.12,.42,mats.sleeper,0,-.19,z));
 const city=new THREE.Group();scene.add(city);
 for(let side of [-1,1])for(let i=0;i<24;i++){let h=5+Math.random()*16,w=3+Math.random()*4,d=4+Math.random()*6,x=side*(7+Math.random()*10),z=-i*8-8;let m=mat([0x31546b,0x426b7d,0x6c7584,0x345e68,0x8a6b63][i%5]);box(w,h,d,m,x,h/2-.15,z,city);for(let yy=1.5;yy<h-1;yy+=2.3)for(let xx=-w/2+.65;xx<w/2-.3;xx+=1.25){let win=box(.48,.72,.06,mat(Math.random()>.25?0xffd58a:0x416579,.4),x+xx,yy,z+d/2+.035,city);win.castShadow=false}}
-const lampMat=mat(0xffe3a1,.3,0.1);for(let side of [-1,1])for(let z=4;z>-170;z-=19){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampMat,side*4.5,3.65,z)}\n// Repeating station gantries and illuminated route boards add depth to the rail corridor.\nfor(let z=-24;z>-170;z-=48){box(.22,5,.28,mats.dark,-5.1,2.45,z);box(.22,5,.28,mats.dark,5.1,2.45,z);box(10.4,.24,.38,mats.blue,0,4.85,z);box(2.4,.55,.12,mats.yellow,0,4.43,z);box(1.7,.08,.08,mats.white,0,4.43,z+.08)}
+const lampMat=mat(0xffe3a1,.3,0.1);for(let side of [-1,1])for(let z=4;z>-170;z-=19){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampMat,side*4.5,3.65,z)}
+// Repeating station gantries and illuminated route boards add depth to the rail corridor.\nfor(let z=-24;z>-170;z-=48){box(.22,5,.28,mats.dark,-5.1,2.45,z);box(.22,5,.28,mats.dark,5.1,2.45,z);box(10.4,.24,.38,mats.blue,0,4.85,z);box(2.4,.55,.12,mats.yellow,0,4.43,z);box(1.7,.08,.08,mats.white,0,4.43,z+.08)}
 // Player rig, built from original procedural geometry
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,3);
 const torso=box(.78,1.05,.42,mats.teal,0,1.65,0,player);torso.material=mat(0x12bfae);
