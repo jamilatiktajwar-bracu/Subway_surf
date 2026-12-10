@@ -38,13 +38,19 @@ jobs:
         run: npm install
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Build installable debug APK
+      - name: Build standalone release APK with bundled JavaScript
         working-directory: android-app/android
-        run: ./gradlew assembleDebug
-      - name: Upload APK
+        run: ./gradlew assembleRelease
+      - name: Verify APK and embedded game bundle
+        working-directory: android-app/android
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep -E "assets/index.android.bundle"
+      - name: Upload standalone APK
         uses: actions/upload-artifact@v4
         with:
           name: metro-dash-android-apk
-          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android-app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
