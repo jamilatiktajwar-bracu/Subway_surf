@@ -26,16 +26,21 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;backg
 <div class="mobile hidden" id="mobile"><button data-a="left">‹</button><div><button data-a="jump">↑</button><button data-a="slide">↓</button></div><button data-a="right">›</button></div>
 <script type="module">
 let THREE;
+const loadEngine = (url) => Promise.race([
+  import(url),
+  new Promise((_, reject) => setTimeout(() => reject(new Error('CDN timeout: '+url)), 9000))
+]);
 try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js');
+  THREE = await loadEngine('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js');
 } catch (primaryError) {
   try {
-    THREE = await import('https://unpkg.com/three@0.161.0/build/three.module.js');
+    THREE = await loadEngine('https://unpkg.com/three@0.161.0/build/three.module.js');
   } catch (fallbackError) {
-    document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;background:#07182b;color:white;font:16px system-ui;padding:24px;text-align:center"><div><h1>METRO DASH 3D</h1><p>3D engine could not load. Check your internet connection, then refresh.</p><p style="color:#9bc5d9;font-size:12px">Both Three.js CDN sources failed to load.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:10px;background:#65e8d1;color:#082339;font-weight:800">RETRY</button></div></div>';
+    document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;background:#07182b;color:white;font:16px system-ui;padding:24px;text-align:center"><div><h1>METRO DASH 3D</h1><p>3D engine could not load. Your connection may be blocking the game engine.</p><p style="color:#9bc5d9;font-size:12px">Both engine sources timed out or failed.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:10px;background:#65e8d1;color:#082339;font-weight:800">RETRY</button></div></div>';
     throw fallbackError;
   }
 }
+window.addEventListener('unhandledrejection', event => { const box=document.createElement('div');box.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;padding:12px;background:#541b2b;color:white;border-radius:12px;font:12px system-ui';box.textContent='Game startup error: '+(event.reason?.message||event.reason||'Unknown error');document.body.appendChild(box); });
 window.addEventListener('error', event => {
   const message = event.message || 'Unknown game error';
   const box = document.createElement('div');
@@ -74,23 +79,23 @@ const lanes=[-2.15,0,2.15];
 const floor=box(30,.5,190,asphaltMat,0,-.45,-75);floor.material.roughness=.96;
 for(let side of [-1,1]){box(1.15,.08,190,concreteMat,side*3.85,-.27,-75);for(let z=5;z>-185;z-=7){box(.75,.035,1.1,mat(0x59656b,.95),side*3.85,-.19,z);}}
 for(const x of lanes){box(.13,.12,190,steelMat,x-.66,-.12,-75);box(.13,.12,190,steelMat,x+.66,-.12,-75);box(.09,.08,190,mat(0x242c31,.85),x-.66,-.2,-75);box(.09,.08,190,mat(0x242c31,.85),x+.66,-.2,-75)}
-const sleepers=[];for(let z=8;z>-180;z-=2.5){const sl=box(5,.12,.42,woodMat,0,-.19,z);sl.material.map.repeat.set(2,1);sleepers.push(sl);for(const x of [-1.075,1.075])cyl(.055,.055,.12,steelMat,x,-.105,z,scene,8).rotation.x=Math.PI/2;}
+const sleepers=[];for(let z=8;z>-180;z-=(isMobileDevice?5:2.5)){const sl=box(5,.12,.42,woodMat,0,-.19,z);sl.material.map.repeat.set(2,1);sleepers.push(sl);for(const x of [-1.075,1.075])cyl(.055,.055,.12,steelMat,x,-.105,z,scene,8).rotation.x=Math.PI/2;}
 const city=new THREE.Group();scene.add(city);
-for(let side of [-1,1])for(let i=0;i<(isMobileDevice?10:24);i++){let h=5+Math.random()*16,w=3+Math.random()*4,d=4+Math.random()*6,x=side*(7+Math.random()*10),z=-i*8-8;let m=mat([0x31546b,0x426b7d,0x6c7584,0x345e68,0x8a6b63][i%5]);box(w,h,d,m,x,h/2-.15,z,city);for(let yy=1.5;yy<h-1;yy+=(isMobileDevice?4.2:2.3))for(let xx=-w/2+.65;xx<w/2-.3;xx+=(isMobileDevice?2.5:1.25)){let win=box(.48,.72,.06,mat(Math.random()>.25?0xffd58a:0x416579,.4),x+xx,yy,z+d/2+.035,city);win.castShadow=false}}
+for(let side of [-1,1])for(let i=0;i<(isMobileDevice?6:24);i++){let h=5+Math.random()*16,w=3+Math.random()*4,d=4+Math.random()*6,x=side*(7+Math.random()*10),z=-i*8-8;let m=mat([0x31546b,0x426b7d,0x6c7584,0x345e68,0x8a6b63][i%5]);box(w,h,d,m,x,h/2-.15,z,city);for(let yy=1.5;yy<h-1;yy+=(isMobileDevice?4.2:2.3))for(let xx=-w/2+.65;xx<w/2-.3;xx+=(isMobileDevice?2.5:1.25)){let win=box(.48,.72,.06,mat(Math.random()>.25?0xffd58a:0x416579,.4),x+xx,yy,z+d/2+.035,city);win.castShadow=false}}
 const glowMat=(c,intensity=1.5)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:intensity,roughness:.3,metalness:.15});
 const neonCyan=glowMat(0x27eaff,2.4),neonPink=glowMat(0xff36c9,2.1),neonGold=glowMat(0xffc94f,1.6),windowGlow=glowMat(0xffd58a,.75);
 const lampMat=mat(0xffe3a1,.3,0.1);
 const lampGlow=glowMat(0xffd18a,2.4);
-for(let side of [-1,1])for(let z=4;z>-170;z-=19){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampGlow,side*4.5,3.65,z)}
+for(let side of [-1,1])for(let z=4;z>-170;z-=(isMobileDevice?38:19)){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampGlow,side*4.5,3.65,z)}
 // Elevated platform edges, luminous rail guides and richer track hardware.
 for(const x of [-3.05,3.05]){box(.34,.42,190,mat(0x657c88,.48,.35),x,-.18,-75);box(.045,.055,190,neonCyan,x,-.015,-75)}
 for(const x of [-1.075,1.075])box(.035,.035,190,glowMat(0x3b9db9,.65),x,-.06,-75);
 for(let z=7;z>-185;z-=10){for(const x of [-4.2,4.2]){cyl(.075,.09,3.8,mat(0x526a78,.45,.4),x,1.75,z,scene,10);box(.38,.12,.38,neonGold,x,3.68,z)}}
 for(let z=-18;z>-180;z-=30){for(const x of [-2.15,0,2.15]){box(.055,.025,1.2,glowMat(0x3ac8e7,.7),x,.0,z)}}// Small realistic platform fixtures and safety markings.
-for(let z=6;z>-180;z-=16){for(let side of [-1,1]){box(.8,.04,1.8,mat(0xd7b64f,.8),side*4.25,-.205,z);box(.16,.55,.16,mat(0x64727b,.65,.45),side*4.75,.15,z);box(.38,.12,.38,neonGold,side*4.75,.48,z)}}
+for(let z=6;z>-180;z-=(isMobileDevice?32:16)){for(let side of [-1,1]){box(.8,.04,1.8,mat(0xd7b64f,.8),side*4.25,-.205,z);box(.16,.55,.16,mat(0x64727b,.65,.45),side*4.75,.15,z);box(.38,.12,.38,neonGold,side*4.75,.48,z)}}
 
 // Repeating station gantries and illuminated route boards add depth to the rail corridor.
-for(let z=-24;z>-170;z-=48){box(.22,5,.28,mats.dark,-5.1,2.45,z);box(.22,5,.28,mats.dark,5.1,2.45,z);box(10.4,.24,.38,mats.blue,0,4.85,z);box(2.4,.55,.12,mats.yellow,0,4.43,z);box(1.7,.08,.08,mats.white,0,4.43,z+.08)}
+for(let z=-24;z>-170;z-=(isMobileDevice?96:48)){box(.22,5,.28,mats.dark,-5.1,2.45,z);box(.22,5,.28,mats.dark,5.1,2.45,z);box(10.4,.24,.38,mats.blue,0,4.85,z);box(2.4,.55,.12,mats.yellow,0,4.43,z);box(1.7,.08,.08,mats.white,0,4.43,z+.08)}
 // Player rig, built from original procedural geometry
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,3);
 const torso=box(.78,1.05,.42,mats.teal,0,1.65,0,player);torso.material=mat(0x12bfae);
@@ -130,7 +135,7 @@ function makeTrain(){
 function makeBarrier(){const g=new THREE.Group();box(1.65,.85,.35,mat(0xf0783d),0,.5,0,g);box(1.8,.18,.42,mats.yellow,0,.92,0,g);for(let x of [-.52,0,.52])box(.22,.58,.37,mat(0xffe8b5),x,.5,.2,g);return g}
 function makeArch(){const g=new THREE.Group();box(.22,2.8,.25,mats.blue,-.85,1.4,0,g);box(.22,2.8,.25,mats.blue,.85,1.4,0,g);box(2,.35,.35,mats.yellow,0,2.72,0,g);return g}
 // Atmospheric sparkle field: a subtle stream of glowing dust and speed particles.
-const particleCount=260,particleGeo=new THREE.BufferGeometry(),particlePositions=new Float32Array(particleCount*3),particleColors=new Float32Array(particleCount*3);
+const particleCount=isMobileDevice?80:260,particleGeo=new THREE.BufferGeometry(),particlePositions=new Float32Array(particleCount*3),particleColors=new Float32Array(particleCount*3);
 for(let i=0;i<particleCount;i++){particlePositions[i*3]=(Math.random()-.5)*18;particlePositions[i*3+1]=Math.random()*8;particlePositions[i*3+2]=-Math.random()*155;let c=new THREE.Color(i%4===0?0xffd77b:0x80eaff);particleColors[i*3]=c.r;particleColors[i*3+1]=c.g;particleColors[i*3+2]=c.b}
 particleGeo.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));particleGeo.setAttribute('color',new THREE.BufferAttribute(particleColors,3));
 const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({size:.095,vertexColors:true,transparent:true,opacity:.72,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(particles);
