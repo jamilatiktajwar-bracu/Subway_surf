@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Metro Dash 3D",
+    "slug": "metro-dash-android",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.subwaysurf.metrodash",
+      "versionCode": 1,
+      "permissions": ["INTERNET", "VIBRATE"]
+    },
+    "assetBundlePatterns": ["**/*"],
+    "plugins": ["expo-asset"]
+  }
+}
