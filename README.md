@@ -18,6 +18,7 @@ Open **[index.html](./index.html)** in a modern browser. The game imports Three.
 - Persistent local top-five leaderboard and five milestone achievements
 - Persistent save data for world selection, run records, achievements, coins, upgrades and character unlocks
 - Four upgrade tracks (magnet, shield, jetpack and hoverboard), each with three levels bought using career coins
+- Three additional permanent upgrades: Coin Bonus (more coins per pickup), Turbo Engine (up to 12% faster distance progress), and Second Chance (up to three obstacle saves per run)
 - Rotating daily missions for collected coins, distance or completed runs, with a persistent 150-coin reward
 - New crate and overhead signal obstacles that require jumping or sliding
 - A 20-coin run mission with a bonus reward
