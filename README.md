@@ -14,6 +14,9 @@ Open **[index.html](./index.html)** in a modern browser. The game imports Three.
 - 3D trains, barriers, overhead gates, rotating coin pickups and power-up pickups
 - Four power-ups: coin magnet, shield, jetpack flight and hoverboard protection
 - Three runner styles, with the Skater and Pilot unlocked using career coins
+- Three selectable environments: Dhaka Metro, Neon City and Night Express
+- Persistent local top-five leaderboard and five milestone achievements
+- Persistent save data for world selection, run records, achievements, coins, upgrades and character unlocks
 - Four upgrade tracks (magnet, shield, jetpack and hoverboard), each with three levels bought using career coins
 - Rotating daily missions for collected coins, distance or completed runs, with a persistent 150-coin reward
 - New crate and overhead signal obstacles that require jumping or sliding
