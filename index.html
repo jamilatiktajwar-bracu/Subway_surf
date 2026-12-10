@@ -33,29 +33,54 @@ const camera=new THREE.PerspectiveCamera(59,innerWidth/innerHeight,.1,260);camer
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.useLegacyLights=false;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdaf5ff,0x40516a,2.1));const sun=new THREE.DirectionalLight(0xffe2b5,3.2);sun.position.set(-8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-16;sun.shadow.bias=-.00018;scene.add(sun);
 const mat=(c,rough=.72,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+// Procedural PBR-style surface maps: weathered concrete, brushed metal and rubber.
+function surfaceTexture(kind,base,accent,seed=1){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);
+ let n=seed*7919;const rnd=()=>{n=(n*16807)%2147483647;return(n-1)/2147483646};
+ if(kind==='asphalt'||kind==='concrete'){for(let i=0;i<18000;i++){let v=Math.floor(rnd()*90)+35;x.fillStyle='rgba('+v+','+v+','+v+','+(rnd()*.22)+')';let r=rnd()*2.2;x.fillRect(rnd()*512,rnd()*512,r,r)}for(let i=0;i<120;i++){x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=.5+rnd()*1.5;x.beginPath();let px=rnd()*512,py=rnd()*512;x.moveTo(px,py);x.lineTo(px+(rnd()-.5)*35,py+(rnd()-.5)*35);x.stroke()}}
+ if(kind==='metal'){for(let i=0;i<700;i++){let y=rnd()*512;x.fillStyle='rgba(255,255,255,'+(rnd()*.12)+')';x.fillRect(0,y,512,.5+rnd()*2)}}
+ if(kind==='wood'){for(let i=0;i<90;i++){x.strokeStyle='rgba(35,20,10,'+(rnd()*.22)+')';x.lineWidth=.5+rnd()*2;x.beginPath();let y=rnd()*512;x.moveTo(0,y);x.bezierCurveTo(160,y-8,350,y+8,512,y+(rnd()-.5)*8);x.stroke()}}
+ x.globalAlpha=.22;x.strokeStyle=accent;x.lineWidth=2;for(let i=0;i<16;i++){x.beginPath();let y=i*34+rnd()*20;x.moveTo(0,y);x.lineTo(512,y+(rnd()-.5)*5);x.stroke()}x.globalAlpha=1;
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+const asphaltMap=surfaceTexture('asphalt','#343c43','#77838a',3),concreteMap=surfaceTexture('concrete','#737b7d','#b7bfc0',5),metalMap=surfaceTexture('metal','#66747d','#d7e2e7',7),woodMap=surfaceTexture('wood','#78634f','#d3ae7b',9);
+const asphaltMat=new THREE.MeshStandardMaterial({color:0xffffff,map:asphaltMap,roughness:.96});
+const concreteMat=new THREE.MeshStandardMaterial({color:0xffffff,map:concreteMap,roughness:.92});
+const steelMat=new THREE.MeshStandardMaterial({color:0xffffff,map:metalMap,roughness:.38,metalness:.82});
+const woodMat=new THREE.MeshStandardMaterial({color:0xffffff,map:woodMap,roughness:.9});
+
 const mats={rail:mat(0x9eabb2,.35,.7),dark:mat(0x253a4a),ground:mat(0x354653),sleeper:mat(0x8a7967),teal:mat(0x12bfae),yellow:mat(0xffc94f),skin:mat(0xe9b18a),pants:mat(0x243c58),white:mat(0xf0f5f4),red:mat(0xe6574e),glass:mat(0x8fe3ee,.22,.2),gold:mat(0xffcf42,.24,.65),blue:mat(0x2786ae),purple:mat(0x8c64d9)};
 const box=(w,h,d,m,x=0,y=0,z=0,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const cyl=(r1,r2,h,m,x,y,z,parent=scene,seg=12)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
 const sphere=(r,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
 const lanes=[-2.15,0,2.15];
-const floor=box(30,.5,190,mats.ground,0,-.45,-75);floor.material.roughness=.88;
-for(const x of lanes){box(.13,.12,190,mats.rail,x-.66,-.12,-75);box(.13,.12,190,mats.rail,x+.66,-.12,-75)}
-const sleepers=[];for(let z=8;z>-180;z-=2.5)sleepers.push(box(5,.12,.42,mats.sleeper,0,-.19,z));
+const floor=box(30,.5,190,asphaltMat,0,-.45,-75);floor.material.roughness=.96;
+for(let side of [-1,1]){box(1.15,.08,190,concreteMat,side*3.85,-.27,-75);for(let z=5;z>-185;z-=7){box(.75,.035,1.1,mat(0x59656b,.95),side*3.85,-.19,z);}}
+for(const x of lanes){box(.13,.12,190,steelMat,x-.66,-.12,-75);box(.13,.12,190,steelMat,x+.66,-.12,-75);box(.09,.08,190,mat(0x242c31,.85),x-.66,-.2,-75);box(.09,.08,190,mat(0x242c31,.85),x+.66,-.2,-75)}
+const sleepers=[];for(let z=8;z>-180;z-=2.5){const sl=box(5,.12,.42,woodMat,0,-.19,z);sl.material.map.repeat.set(2,1);sleepers.push(sl);for(const x of [-1.075,1.075])cyl(.055,.055,.12,steelMat,x,-.105,z,scene,8).rotation.x=Math.PI/2;}
 const city=new THREE.Group();scene.add(city);
 for(let side of [-1,1])for(let i=0;i<24;i++){let h=5+Math.random()*16,w=3+Math.random()*4,d=4+Math.random()*6,x=side*(7+Math.random()*10),z=-i*8-8;let m=mat([0x31546b,0x426b7d,0x6c7584,0x345e68,0x8a6b63][i%5]);box(w,h,d,m,x,h/2-.15,z,city);for(let yy=1.5;yy<h-1;yy+=2.3)for(let xx=-w/2+.65;xx<w/2-.3;xx+=1.25){let win=box(.48,.72,.06,mat(Math.random()>.25?0xffd58a:0x416579,.4),x+xx,yy,z+d/2+.035,city);win.castShadow=false}}
 const glowMat=(c,intensity=1.5)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:intensity,roughness:.3,metalness:.15});
 const neonCyan=glowMat(0x27eaff,2.4),neonPink=glowMat(0xff36c9,2.1),neonGold=glowMat(0xffc94f,1.6),windowGlow=glowMat(0xffd58a,.75);
-const lampMat=mat(0xffe3a1,.3,0.1);for(let side of [-1,1])for(let z=4;z>-170;z-=19){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampMat,side*4.5,3.65,z)}
+const lampMat=mat(0xffe3a1,.3,0.1);
+const lampGlow=glowMat(0xffd18a,2.4);
+for(let side of [-1,1])for(let z=4;z>-170;z-=19){box(.14,4,.14,mats.dark,side*5.5,1.8,z);box(1.2,.12,.12,mats.dark,side*5,3.7,z);sphere(.18,lampGlow,side*4.5,3.65,z)}
 // Elevated platform edges, luminous rail guides and richer track hardware.
 for(const x of [-3.05,3.05]){box(.34,.42,190,mat(0x657c88,.48,.35),x,-.18,-75);box(.045,.055,190,neonCyan,x,-.015,-75)}
 for(const x of [-1.075,1.075])box(.035,.035,190,glowMat(0x3b9db9,.65),x,-.06,-75);
 for(let z=7;z>-185;z-=10){for(const x of [-4.2,4.2]){cyl(.075,.09,3.8,mat(0x526a78,.45,.4),x,1.75,z,scene,10);box(.38,.12,.38,neonGold,x,3.68,z)}}
-for(let z=-18;z>-180;z-=30){for(const x of [-2.15,0,2.15]){box(.055,.025,1.2,glowMat(0x3ac8e7,.7),x,.0,z)}}
+for(let z=-18;z>-180;z-=30){for(const x of [-2.15,0,2.15]){box(.055,.025,1.2,glowMat(0x3ac8e7,.7),x,.0,z)}}// Small realistic platform fixtures and safety markings.
+for(let z=6;z>-180;z-=16){for(let side of [-1,1]){box(.8,.04,1.8,mat(0xd7b64f,.8),side*4.25,-.205,z);box(.16,.55,.16,mat(0x64727b,.65,.45),side*4.75,.15,z);box(.38,.12,.38,neonGold,side*4.75,.48,z)}}
+
 // Repeating station gantries and illuminated route boards add depth to the rail corridor.
 for(let z=-24;z>-170;z-=48){box(.22,5,.28,mats.dark,-5.1,2.45,z);box(.22,5,.28,mats.dark,5.1,2.45,z);box(10.4,.24,.38,mats.blue,0,4.85,z);box(2.4,.55,.12,mats.yellow,0,4.43,z);box(1.7,.08,.08,mats.white,0,4.43,z+.08)}
 // Player rig, built from original procedural geometry
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,3);
 const torso=box(.78,1.05,.42,mats.teal,0,1.65,0,player);torso.material=mat(0x12bfae);
+// Tailored jacket panels, seams, belt buckle and layered footwear.
+box(.12,.78,.035,mat(0x087e80,.5),-.31,1.66,.224,player);box(.12,.78,.035,mat(0x087e80,.5),.31,1.66,.224,player);
+box(.46,.075,.045,mat(0x182b3b,.45,.35),0,1.18,.245,player);box(.13,.12,.05,neonGold,0,1.18,.28,player);
+
 const head=sphere(.36,mats.skin,0,2.42,0,player);sphere(.37,mat(0x202e40),0,2.61,-.04,player);box(.76,.13,.48,mats.yellow,0,2.73,0,player);sphere(.055,mat(0x172b3c),-.13,2.43,.32,player);sphere(.055,mat(0x172b3c),.13,2.43,.32,player);box(.14,.035,.035,mat(0x9b5548),0,2.28,.34,player);box(.62,.7,.28,mat(0xf08b39),0,1.67,-.34,player);box(.72,.2,.42,mat(0x182c40),0,.35,.08,player);
 // High-contrast suit piping, chest badge and luminous sneaker accents.
 box(.075,.72,.045,neonGold,-.27,1.68,.225,player);box(.075,.72,.045,neonCyan,.27,1.68,.225,player);box(.24,.16,.045,neonGold,0,1.9,.245,player);sphere(.095,neonCyan,0,1.66,.255,player);
@@ -63,8 +88,28 @@ const armL=new THREE.Group(),armR=new THREE.Group(),legL=new THREE.Group(),legR=
 const hoverBoard=box(1.25,.13,.58,mat(0x21d4cf,.28,.55),0,.16,.12,player);hoverBoard.visible=false;const jetPack=new THREE.Group();player.add(jetPack);for(const x of [-.48,.48]){box(.24,.78,.28,mats.red,x,1.65,-.38,jetPack);cyl(.1,.16,.28,mats.yellow,x,1.2,-.38,jetPack)}jetPack.visible=false;const shieldAura=new THREE.Mesh(new THREE.SphereGeometry(1.45,18,14),new THREE.MeshBasicMaterial({color:0x7ceaff,wireframe:true,transparent:true,opacity:.22}));shieldAura.position.y=1.45;player.add(shieldAura);shieldAura.visible=false;
 box(.18,.22,.18,mat(0xffd35a),-.39,1.75,.2,player);box(.18,.22,.18,mat(0xffd35a),.39,1.75,.2,player);box(.42,.22,.3,mat(0x182c40),-.23,.08,.15,player);box(.42,.22,.3,mat(0x182c40),.23,.08,.15,player);box(.52,.55,.28,mat(0x304a70),0,1.68,-.55,player);box(.12,.75,.08,mat(0xffcc54),0,1.6,.24,player);
 for(const [g,x,y,m] of [[armL,-.5,2.02,mats.skin],[armR,.5,2.02,mats.skin],[legL,-.23,1.1,mats.pants],[legR,.23,1.1,mats.pants]]){g.position.set(x,y,0);cyl(.13,.16,.72,m,x<0?0:0,-.3,0,g);if(y<1.2)box(.32,.16,.48,mats.white,0,-.68,.08,g)}
+// Sleeves, glove cuffs and shoe soles add readable silhouette detail.
+for(const g of [armL,armR]){cyl(.145,.145,.13,mat(0x172d40,.4,.25),0,-.58,0,g);sphere(.14,mat(0xf0b48c),0,-.68,.015,g)}
+for(const g of [legL,legR]){box(.35,.12,.52,mat(0x111d29,.55),0,-.77,.12,g);box(.34,.07,.38,neonGold,0,-.69,.17,g)}
+
 // train factory
-function makeTrain(){const g=new THREE.Group();box(2.8,3.5,8,mat(0xe34e48),0,1.75,0,g);box(2.65,.42,.08,mat(0xffc16a),0,3.18,4.04,g);for(let i=0;i<3;i++){box(.68,.9,.08,mats.glass,-.85+i*.85,2.35,4.06,g);box(.68,.72,.08,mat(0x6bc5d0),-.85+i*.85,1.22,4.06,g)}box(2.3,.2,.16,mats.dark,0,.3,4.08,g);for(let x of [-1.1,1.1])for(let z of [-2.5,2.5])cyl(.35,.35,.2,mat(0x202b38,.3,.6),x,.38,z,g,16).rotation.z=Math.PI/2;return g}
+function makeTrain(){
+ const g=new THREE.Group(),body=mat(0xc9d2d7,.32,.48),front=mat(0x253746,.24,.62),window=new THREE.MeshPhysicalMaterial({color:0x17384b,metalness:.55,roughness:.12,clearcoat:1,clearcoatRoughness:.06}),rubber=mat(0x171d22,.88);
+ box(2.8,3.5,8,body,0,1.75,0,g);box(2.84,.16,7.9,front,0,3.45,0,g);box(2.84,.22,7.9,mat(0xd94d43,.36,.25),0,.72,0,g);
+ box(2.86,.18,7.9,mat(0xffc84d,.4,.25),0,1.02,0,g);
+ // front cab glazing, split panes, wipers and lower bumper
+ box(2.38,1.05,.045,window,0,2.52,4.025,g);for(let x of [-.78,0,.78])box(.045,1.08,.06,mat(0x82949c,.3,.7),x,2.52,4.06,g);
+ for(let x of [-.92,.92]){box(.62,.08,.05,mat(0xeffaff,.18,.1),x,1.55,4.08,g);box(.42,.16,.06,glowMat(0xffd879,1.2),x,1.25,4.09,g)}
+ box(2.5,.22,.2,front,0,.35,4.1,g);box(2.1,.09,.08,mat(0x9eabb3,.25,.8),0,.48,4.2,g);
+ // Side passenger windows and door seams on both sides
+ for(let side of [-1,1]){for(let z of [-2.8,-1.25,.3,1.85]){box(.035,1.02,1.12,window,side*1.405,2.35,z,g);box(.045,1.12,.07,mat(0x89969c,.28,.8),side*1.43,2.35,z-.58,g);box(.045,1.12,.07,mat(0x89969c,.28,.8),side*1.43,2.35,z+.58,g)}
+ for(let z of [-.48,.95]){box(.035,2.25,.055,front,side*1.43,1.95,z,g);box(.04,.12,.12,neonGold,side*1.46,1.75,z+.08,g)}}
+ // undercarriage, bogies, wheel pairs and metallic axle hubs
+ box(2.35,.48,6.2,rubber,0,.28,0,g);
+ for(let z of [-2.7,2.7]){box(2.55,.18,1.15,front,0,.34,z,g);for(let x of [-1.12,1.12]){let w=cyl(.38,.38,.22,rubber,x,.42,z,g,20);w.rotation.z=Math.PI/2;let hub=cyl(.19,.19,.235,steelMat,x,.42,z,g,16);hub.rotation.z=Math.PI/2}}
+ for(let z of [-3.7,3.7]){box(2.35,.08,.16,mat(0x7d8990,.3,.75),0,.58,z,g)}
+ return g
+}
 function makeBarrier(){const g=new THREE.Group();box(1.65,.85,.35,mat(0xf0783d),0,.5,0,g);box(1.8,.18,.42,mats.yellow,0,.92,0,g);for(let x of [-.52,0,.52])box(.22,.58,.37,mat(0xffe8b5),x,.5,.2,g);return g}
 function makeArch(){const g=new THREE.Group();box(.22,2.8,.25,mats.blue,-.85,1.4,0,g);box(.22,2.8,.25,mats.blue,.85,1.4,0,g);box(2,.35,.35,mats.yellow,0,2.72,0,g);return g}
 // Atmospheric sparkle field: a subtle stream of glowing dust and speed particles.
