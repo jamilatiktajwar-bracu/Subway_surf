@@ -53,3 +53,15 @@ Open **Settings → Pages**, choose **Deploy from a branch**, select **main** an
 ## Credits and scope
 
 METRO DASH uses original procedural shapes, character styling and synthesized effects; it is not an asset-for-asset copy of Subway Surfers. Three.js is loaded from jsDelivr at runtime.
+
+
+## Global leaderboard API
+
+A PostgreSQL-backed API is included in `server.js`. To enable shared scores across players:
+
+1. Create a PostgreSQL database with persistent storage.
+2. Deploy this repository's Node service with build command `npm install` and start command `npm start`.
+3. Set `DATABASE_URL` to the database's private connection string and optionally set `ALLOWED_ORIGIN` to your game website origin.
+4. Open the game menu, enter a player name and the deployed API base URL (for example, `https://your-api.example.com`), then choose **CONNECT GLOBAL LEADERBOARD**.
+
+The API creates its leaderboard table automatically and exposes `GET /api/leaderboard`, `POST /api/leaderboard`, and `GET /health`. The client keeps a local leaderboard when no API URL is configured. Use a persistent production database for a lasting global leaderboard; ephemeral/free trial databases may expire or lose data.
