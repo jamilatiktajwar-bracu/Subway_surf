@@ -32,3 +32,6 @@ npm start
 ```
 
 The Android app packages the existing Three.js game inside a React Native WebView. It is an Android APK, but the game engine itself remains the existing HTML/Three.js game rather than a native 3D rewrite.
+
+
+Build workflow maintained in `.github/workflows/android-apk.yml`.
