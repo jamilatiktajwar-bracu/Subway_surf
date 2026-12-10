@@ -55,13 +55,11 @@ Open **Settings → Pages**, choose **Deploy from a branch**, select **main** an
 METRO DASH uses original procedural shapes, character styling and synthesized effects; it is not an asset-for-asset copy of Subway Surfers. Three.js is loaded from jsDelivr at runtime.
 
 
-## Global leaderboard API
+## Global leaderboard API (free temporary mode)
 
-A PostgreSQL-backed API is included in `server.js`. To enable shared scores across players:
+A free Node API is deployed on Render at https://subway-surf-leaderboard.onrender.com. The game pre-fills this URL and attempts to connect automatically. No database or paid service is required.
 
-1. Create a PostgreSQL database with persistent storage.
-2. Deploy this repository's Node service with build command `npm install` and start command `npm start`.
-3. Set `DATABASE_URL` to the database's private connection string and optionally set `ALLOWED_ORIGIN` to your game website origin.
-4. Open the game menu, enter a player name and the deployed API base URL (for example, `https://your-api.example.com`), then choose **CONNECT GLOBAL LEADERBOARD**.
-
-The API creates its leaderboard table automatically and exposes `GET /api/leaderboard`, `POST /api/leaderboard`, and `GET /health`. The client keeps a local leaderboard when no API URL is configured. Use a persistent production database for a lasting global leaderboard; ephemeral/free trial databases may expire or lose data.
+- API health: https://subway-surf-leaderboard.onrender.com/health
+- Scores: `GET /api/leaderboard` and `POST /api/leaderboard`
+- **Important limitation:** scores are held in temporary server memory. They are shared while the free service is running, but can be cleared when Render sleeps, restarts, or redeploys. This is not permanent global storage.
+- The game's local leaderboard and career progress remain stored in each player's browser.
