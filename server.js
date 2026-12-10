@@ -26,6 +26,7 @@ function readBody(req) {
   });
 }
 let ready;
+const postWindows = new Map();
 async function init() { await pool.query(schema); }
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -35,6 +36,11 @@ const server = http.createServer(async (req, res) => {
     catch (e) { console.error(e); return send(res, 503, { error: 'Leaderboard unavailable' }); }
   }
   if (req.url === '/api/leaderboard' && req.method === 'POST') {
+    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    const now = Date.now(), window = postWindows.get(ip) || { start: now, count: 0 };
+    if (now - window.start > 60000) { window.start = now; window.count = 0; }
+    window.count++; postWindows.set(ip, window);
+    if (window.count > 10) return send(res, 429, { error: 'Too many score submissions; try again shortly' });
     try {
       await (ready ||= init());
       const body = await readBody(req);
