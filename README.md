@@ -13,7 +13,9 @@ Open **[index.html](./index.html)** in a modern browser. The game imports Three.
 - Original 3D runner character with animated running limbs, jumping and sliding poses
 - 3D trains, barriers, overhead gates, rotating coin pickups and power-up pickups
 - Four power-ups: coin magnet, shield, jetpack flight and hoverboard protection
-- Three selectable runner color styles and a 20-coin run mission
+- Three selectable runner color styles and a 20-coin run mission with a bonus reward
+- Coin combo multiplier, persistent career coin bank and best-distance record
+- Dynamic day-to-night lighting cycle and an in-game sound toggle
 - Synthesized looping background melody plus jump, pickup and crash sound effects
 - Increasing speed, score/distance and persistent best score
 - Keyboard, swipe and mobile touch-button controls
