@@ -14,6 +14,9 @@ Open **[index.html](./index.html)** in a modern browser. The game imports Three.
 - 3D trains, barriers, overhead gates, rotating coin pickups and power-up pickups
 - Four power-ups: coin magnet, shield, jetpack flight and hoverboard protection
 - Three runner styles, with the Skater and Pilot unlocked using career coins
+- Four upgrade tracks (magnet, shield, jetpack and hoverboard), each with three levels bought using career coins
+- Rotating daily missions for collected coins, distance or completed runs, with a persistent 150-coin reward
+- New crate and overhead signal obstacles that require jumping or sliding
 - A 20-coin run mission with a bonus reward
 - Coin combo multiplier, persistent career coin bank and best-distance record
 - Dynamic day-to-night lighting cycle and an in-game sound toggle
